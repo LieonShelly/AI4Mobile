@@ -7,6 +7,7 @@
 ```markdown
 ## 缺陷 BE-<NNN>：<一句话现象>
 
+- 来源编号：<来源系统原始编号 / 无>
 - 根因：因为 <X>，所以 <Y>。
 - 修复：`<文件:符号>`，<改了什么>
 - 影响面：符号 <...>；契约 <...>；状态 <...>；平台 <...>
@@ -22,7 +23,7 @@
 
 | 字段 | 要求 |
 |---|---|
-| 缺陷 ID | 优先用来源系统编号；无系统时 `YYYY-MM-DD-序号` |
+| 缺陷 ID | 统一 `BE-<NNN>`；来源系统原始编号写进正文「来源编号」行 |
 | 根因 | 一句因果句，能解释现象；不是「代码有问题」 |
 | 修复 | 定位到 `文件:符号`，写清改动 |
 | 影响面 | 四层逐项写；空层写「无」 |
@@ -44,14 +45,15 @@
 ## 填好例子
 
 ```markdown
-## 缺陷 BE-<NNN>：筛选后列表仍显示全部订单
+## 缺陷 BE-001：筛选后列表仍显示全部订单
 
+- 来源编号：QA-2026-1203
 - 根因：因为筛选状态只在面板内更新、未提交到 ViewModel，所以请求始终不带 `filter` 参数。
 - 修复：`OrderFilterPanel.swift:selectStatus`，确认时写入 `OrderListViewModel.filter`；`OrderListViewModel.swift:load` 组装参数。
 - 影响面：符号 `OrderListViewModel.load` 调用方；契约 `filter` 参数与响应映射；状态 筛选条件生命周期；平台 无。
 - 验证：`<BUILD_COMMAND>` 后按「冷启动 → 筛选 → 确定」操作；`<TEST_COMMAND>`。
 - 回滚：关闭筛选入口开关；筛选条件不落库，回滚无数据影响。
-- 关联 Spec：`SPEC-<NNN>`
+- 关联 Spec：`SPEC-001`
 - 改动文件：
   - `OrderFilterPanel.swift`
   - `OrderListViewModel.swift`
