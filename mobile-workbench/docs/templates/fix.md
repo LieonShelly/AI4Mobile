@@ -5,13 +5,14 @@
 ## 模板
 
 ```markdown
-## 缺陷 <ID>：<一句话现象>
+## 缺陷 BE-<NNN>：<一句话现象>
 
 - 根因：因为 <X>，所以 <Y>。
 - 修复：`<文件:符号>`，<改了什么>
 - 影响面：符号 <...>；契约 <...>；状态 <...>；平台 <...>
 - 验证：`<命令或操作路径>`
 - 回滚：<方式 + 数据是否可逆>
+- 关联 Spec：`SPEC-<NNN>`
 - 改动文件：
   - `<path>`
 - 证据：`before/`、`after/`
@@ -43,13 +44,14 @@
 ## 填好例子
 
 ```markdown
-## 缺陷 2026-12-03-01：筛选后列表仍显示全部订单
+## 缺陷 BE-<NNN>：筛选后列表仍显示全部订单
 
 - 根因：因为筛选状态只在面板内更新、未提交到 ViewModel，所以请求始终不带 `filter` 参数。
 - 修复：`OrderFilterPanel.swift:selectStatus`，确认时写入 `OrderListViewModel.filter`；`OrderListViewModel.swift:load` 组装参数。
 - 影响面：符号 `OrderListViewModel.load` 调用方；契约 `filter` 参数与响应映射；状态 筛选条件生命周期；平台 无。
-- 验证：`./scripts/run-sim.sh --scheme App` 后按「冷启动 → 筛选 → 确定」操作；`./scripts/test.sh --only OrderListTests`。
+- 验证：`<BUILD_COMMAND>` 后按「冷启动 → 筛选 → 确定」操作；`<TEST_COMMAND>`。
 - 回滚：关闭筛选入口开关；筛选条件不落库，回滚无数据影响。
+- 关联 Spec：`SPEC-<NNN>`
 - 改动文件：
   - `OrderFilterPanel.swift`
   - `OrderListViewModel.swift`
