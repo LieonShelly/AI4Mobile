@@ -24,6 +24,11 @@ coverage/
 .superpowers/
 docs/superpowers/
 
+# agent-sync 修复软链时留下的备份
+.claude.bak.*/
+CLAUDE.md.bak.*
+*.bak.*
+
 # 本地配置与临时文件
 *.local
 *.log
