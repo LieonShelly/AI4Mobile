@@ -1,0 +1,12 @@
+# XcodeGen 生成物
+*.xcodeproj
+
+# 构建与本地状态
+DerivedData/
+build/
+.codegraph/
+.superpowers/
+
+# 证据目录：report.md 入库，截图与日志只留本地
+docs/superpowers/evidence/screens/
+docs/superpowers/evidence/logs/
