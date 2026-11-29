@@ -191,7 +191,7 @@ func runClassify(_ cg: CGImage, _ o: Options) throws -> [ClassItem] {
         .map { ClassItem(label: $0.identifier, confidence: Double($0.confidence).roundedTo(3)) }
         .filter { $0.confidence >= max(o.minConfidence, 0.01) }
         .sorted { $0.confidence > $1.confidence }
-    return Array(list.prefix(o.top))
+    return Array(list.prefix(max(0, o.top)))
 }
 
 func runFaces(_ cg: CGImage, _ o: Options) throws -> [FaceItem] {
@@ -238,8 +238,6 @@ func runSalient(_ cg: CGImage, _ o: Options) throws -> [RegionItem] {
 }
 
 // MARK: - 输出
-
-func printText(_ s: String) { print(s) }
 
 func render(_ r: ImageResult, _ o: Options) {
     if o.json { return }  // JSON 在调用方统一编码

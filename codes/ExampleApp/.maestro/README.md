@@ -1,15 +1,16 @@
 # Maestro 流程
 
-本目录存放 `ExampleApp` 的可重复回归流程。流程文件与代码同 PR、同评审；截图、录像与运行日志只留本地证据目录，不入仓。
+本目录存放本仓的可重复回归流程。流程文件与代码同 PR、同评审；截图、录像与运行日志只留本地证据目录，不入仓。
 
 ## 运行
 
-```bash
-cd codes/ExampleApp
-maestro test .maestro/home-deck-smoke.yaml
+**首选 Maestro MCP**：用 `run` 工具执行本目录流程，用 `inspect_screen` 查看当前界面。MCP 是唯一执行通道；不得改用其它工具顶替。
+
+```text
+run: 传入 .maestro/home-deck-smoke.yaml（device_id 取本机模拟器或真机）
 ```
 
-也可用 Maestro MCP 的 `run` 工具执行同一文件，并用 `inspect_screen` 查看当前界面。运行前确认模拟器或真机已启动。
+运行前确认模拟器或真机已启动。`home-deck-smoke.yaml` 当前只做语法校验（`maestro check-syntax`），设备实跑待执行；未实跑前不得宣称回归通过。
 
 ## 命名与标签
 
@@ -21,7 +22,7 @@ maestro test .maestro/home-deck-smoke.yaml
 ## 入仓规则
 
 - 入仓：流程 YAML 与本 README。
-- 不入仓：截图、录屏、运行日志、`.maestro` 本地缓存。
+- 不入仓：截图、录屏、运行日志、`.maestro` 本地缓存与真实本地路径。
 - 流程失败先按失败分支处理（换稳定选择器、改断言等待、查状态污染），不为通过删断言或改固定等待。
 
-完整方法见 `mobile-workbench/.agents/skills/maestro-flow/SKILL.md`。
+完整方法见 `<workbench>/.agents/skills/maestro-flow/SKILL.md`。
