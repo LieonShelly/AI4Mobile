@@ -1,0 +1,34 @@
+# CodeGraph 索引：一仓一索引，按需重建，不入库
+.codegraph/
+
+# tools/vision-image 编译缓存
+.bin/
+
+# Xcode 构建产物（若生成）
+DerivedData/
+build/
+*.xcodeproj/
+*.xcworkspace/
+*.xcresult/
+*.dSYM/
+*.ipa
+*.app
+
+# 测试与覆盖率产物
+coverage/
+*.profraw
+*.profdata
+
+# 构建期调度与过程记录
+.sdd/
+.superpowers/
+docs/superpowers/
+
+# 本地配置与临时文件
+*.local
+*.log
+.DS_Store
+
+# 依赖缓存
+node_modules/
+.package-cache/

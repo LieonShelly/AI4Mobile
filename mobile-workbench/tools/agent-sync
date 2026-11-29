@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# agent-sync — 工作台软链同步与校验。
+#
+# 约定：AGENTS.md 是唯一约束实体；CLAUDE.md 必须是指向它的软链；
+#       .agents/ 是规则与技能实体；.claude 必须是指向它的软链。
+#
+# 子命令：
+#   sync   缺失则建、目标错误则修（普通文件删除、实体目录移到 .bak.<时间戳> 后重建）
+#   check  校验软链可解析、目标正确、无实体复制件、.claude/rules|skills 可达
+#
+# 退出码：0 全部通过；1 存在失败项。
+
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+FAIL=0
+
+err() {
+  printf 'agent-sync: %s\n' "$*" >&2
+}
+
+# sync_one <相对路径> <期望目标>
+sync_one() {
+  local path="$1"
+  local target="$2"
+  local full="$ROOT/$path"
+
+  if [[ -L "$full" ]]; then
+    if [[ "$(readlink "$full" 2>/dev/null || true)" == "$target" && -e "$full" ]]; then
+      printf 'ok      %s -> %s\n' "$path" "$target"
+      return 0
+    fi
+    rm -f "$full"
+  elif [[ -e "$full" ]]; then
+    if [[ -d "$full" ]]; then
+      local bak="$full.bak.$(date +%Y%m%d%H%M%S)"
+      mv "$full" "$bak" || {
+        err "无法移走实体目录：$full"
+        return 1
+      }
+      err "实体目录 $path 已移至 $(basename "$bak")，核对内容后请删除"
+    else
+      err "已删除与软链定义冲突的实体文件：$path"
+      rm -f "$full" || return 1
+    fi
+  fi
+
+  ln -s "$target" "$full" || {
+    err "无法创建软链：$full -> $target"
+    return 1
+  }
+  printf 'link    %s -> %s\n' "$path" "$target"
+}
+
+# check_link <相对路径> <期望目标>
+check_link() {
+  local path="$1"
+  local target="$2"
+  local full="$ROOT/$path"
+
+  if [[ -L "$full" ]]; then
+    :
+  elif [[ -e "$full" ]]; then
+    if [[ -d "$full" ]]; then
+      err "不是软链，而是实体目录（禁止复制件）：$full"
+    else
+      err "不是软链，而是实体文件：$full"
+    fi
+    FAIL=1
+    return 0
+  else
+    err "缺失软链：$full（应为 -> $target）"
+    FAIL=1
+    return 0
+  fi
+
+  local actual
+  actual="$(readlink "$full" 2>/dev/null || true)"
+  if [[ "$actual" != "$target" ]]; then
+    err "软链目标错误：$full -> $actual（应为 $target）"
+    FAIL=1
+  fi
+  if [[ ! -e "$full" ]]; then
+    err "软链无法解析：$full -> $actual"
+    FAIL=1
+  fi
+}
+
+do_check() {
+  check_link "CLAUDE.md" "AGENTS.md"
+  check_link ".claude" ".agents"
+
+  local sub
+  for sub in rules skills; do
+    if [[ -d "$ROOT/.claude/$sub" ]]; then
+      printf 'ok      .claude/%s 可达\n' "$sub"
+    else
+      err ".claude/$sub 不可达：$ROOT/.claude/$sub"
+      FAIL=1
+    fi
+  done
+
+  if [[ -f "$ROOT/AGENTS.md" && ! -L "$ROOT/AGENTS.md" ]]; then
+    printf 'ok      AGENTS.md 为约束实体\n'
+  else
+    err "AGENTS.md 缺失或不是普通文件：$ROOT/AGENTS.md"
+    FAIL=1
+  fi
+
+  if [[ -d "$ROOT/.agents" && ! -L "$ROOT/.agents" ]]; then
+    printf 'ok      .agents/ 为规则与技能实体\n'
+  else
+    err ".agents/ 缺失或不是实体目录：$ROOT/.agents"
+    FAIL=1
+  fi
+
+  if [[ "$FAIL" -ne 0 ]]; then
+    err "校验失败；运行 tools/agent-sync sync 修复软链后重试"
+    return 1
+  fi
+  printf 'check  全部通过：%s\n' "$ROOT"
+  return 0
+}
+
+do_sync() {
+  local rc=0
+  sync_one "CLAUDE.md" "AGENTS.md" || rc=1
+  sync_one ".claude" ".agents" || rc=1
+  if [[ "$rc" -ne 0 ]]; then
+    err "软链同步未完成"
+    return 1
+  fi
+  do_check
+}
+
+case "${1:-}" in
+  sync)
+    do_sync
+    ;;
+  check)
+    do_check
+    ;;
+  *)
+    printf '用法：%s <sync|check>\n' "$(basename "$0")" >&2
+    printf '  sync   重建 CLAUDE.md -> AGENTS.md 与 .claude -> .agents\n' >&2
+    printf '  check  校验两条软链与 .claude/rules|skills 可达性\n' >&2
+    exit 2
+    ;;
+esac

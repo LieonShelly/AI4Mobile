@@ -1,0 +1,27 @@
+#!/bin/bash
+# vision-image — 本机 macOS Vision 图像识别入口。
+# 首次调用（或源文件更新后）自动编译 .omp/scripts/vision-image.swift，之后直接执行缓存二进制。
+# 用法：.omp/scripts/vision-image <ocr|classify|faces|bodies|barcodes|salient|all> <img...> [--json]
+set -euo pipefail
+
+SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SRC="$SELF_DIR/vision-image.swift"
+BIN_DIR="$SELF_DIR/.bin"
+BIN="$BIN_DIR/vision-image"
+
+if [[ ! -x "$BIN" || "$SRC" -nt "$BIN" ]]; then
+  mkdir -p "$BIN_DIR"
+  if ! command -v swiftc >/dev/null 2>&1; then
+    echo "vision-image: 缺少 swiftc（需 Xcode 或 Command Line Tools）" >&2
+    exit 3
+  fi
+  TMP="$BIN.tmp.$$"
+  if ! swiftc -O -Ounchecked -o "$TMP" "$SRC" >/dev/null; then
+    rm -f "$TMP"
+    echo "vision-image: 编译失败（${SRC}）" >&2
+    exit 3
+  fi
+  mv -f "$TMP" "$BIN"
+fi
+
+exec "$BIN" "$@"
