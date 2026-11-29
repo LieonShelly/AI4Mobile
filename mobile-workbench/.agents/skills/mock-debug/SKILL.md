@@ -45,6 +45,6 @@ description: 当依赖的后端接口、外部回调或长前置链路未就绪�
 - 产出：界面与状态流转的证据（截图、无障碍树、操作路径）。
 - 不验证：真实网络行为、超时、鉴权、并发与性能。
 - Mock 只改输入与环境，不改被测逻辑；改逻辑等于绕开缺陷。
-- 修复后只过 Mock 不算修复证明，必须真链路复验。
+- 修复证明的判定见 `.agents/rules/defect-and-regression.md`。
 - 夹具与临时脚本用完清理，不随产品提交。
 - 证据留档与判定规则见 `.agents/rules/defect-and-regression.md`、`.agents/rules/ui-debugging.md`。
