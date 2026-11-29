@@ -21,7 +21,10 @@
 | 同上 | `readlink mobile-workbench/CLAUDE.md`、`readlink mobile-workbench/.claude` | 指向 `AGENTS.md`、`.agents` | `AGENTS.md`、`.agents` | 命令输出 | PASS |
 | 同上 | `cd mobile-workbench && bash tools/agent-sync check` | 无复制件告警，退出码 0 | 4 条 `ok` + `check 全部通过`，`EXIT=0` | 命令输出 | PASS |
 | 同上 | `grep -rn '空在\|KONGZAI\|kongzai\|KongApp\|KongServer' mobile-workbench/ codes/ExampleApp/ \| grep -v '素材源'` | `CLEAN` | `CLEAN` | 命令输出 | PASS |
-| 同上 | 逐条核对 8 组遗留 deferred minor（根约束、技能、模板、清单、工程化、示例） | 条目与真源一致、无自指/自相矛盾/占位编号 | 全部修正，见 §3 | `git diff` 中 16 个文件 | PASS |
+| 同上 | 2.12 #1 查看根目录与 `AGENTS.md` 目录表 | 一眼分出 `theories/`、`mobile-workbench/`、`codes/` 职责 | 三部分职责在 `AGENTS.md:9-14` 逐行写明 | `AGENTS.md:9-14` | PASS |
+| 同上 | 2.12 #8 检查技能清单与描述 | 技能可见，`description` 写触发条件 | `ls` 得 4 个 `SKILL.md`；frontmatter 均含 `name` / `description` | `ls mobile-workbench/.agents/skills/*/SKILL.md` | PASS |
+| 同上 | 2.12 #9 检查评审人、准入标准、升级节奏 | 模板有可判定的维护三要素 | `接入指南.md` §`#9 准入与评审` 写明评审人、三条准入、升级节奏 | `mobile-workbench/接入指南.md`（§2.12 #9） | PASS |
+| 同上 | 逐条核对 6 类遗留 deferred minor（根约束、技能、模板、清单、工程化、示例） | 条目与真源一致、无自指/自相矛盾/占位编号 | 全部修正，见 §3 | 提交 `bcd6bb4` 共 18 个路径（17 个 deferred/迁移路径 + 1 个验收记录）；`0b4d3b9` 补旧文件删除 | PASS |
 | 同上 | 复查 `git status --short` | 只含本任务修改；不扫入用户遗留改动 | 仅本任务路径；`theories/A-工具映射表.md`、`theories/AGENTS.md` 保持未动 | `git status --short` | PASS |
 
 ## 3. 遗留修正核对
@@ -31,23 +34,25 @@
 | 根 `AGENTS.md:11` | 「八章正文」→「七章正文 + 00 索引 + 附录 A/B」 | PASS |
 | 根 `AGENTS.md:12-14` | 工作台、示例工程改为「落地/已落地」表述 | PASS |
 | 根 `AGENTS.md:13/:29` | 张力消解为「本仓不承载真实产品代码；`codes/ExampleApp` 仅为演示实例」 | PASS |
-| 根 `AGENTS.md:64-65` | 规则/技能路径限定到 `mobile-workbench/.agents/`，并注明接入仓自建 | PASS |
+| 根 `AGENTS.md:65-66` | 规则/技能路径限定到 `mobile-workbench/.agents/`，并注明接入仓自建 | PASS |
 | 根 `AGENTS.md` §4 | 新增「真实仓库路径只允许出现在『素材源』注记」 | PASS |
-| 根 `AGENTS.md:48` | 自查正则加 `--exclude=AGENTS.md`，消除自匹配 | PASS |
+| 根 `AGENTS.md:49` | 自查正则加 `--exclude=AGENTS.md`，消除自匹配 | PASS |
 | `defect-triage` / `mock-debug` / `ui-realign` | 删除规则正文复述，改指针到 `.agents/rules/` | PASS |
 | `maestro-flow:20` | 草稿来源改为 Studio/`maestro record`/手点 + `inspect_screen`；MCP `run` 只执行 | PASS |
 | 模板三个填好例子 | 编号具体化为 `PLAN-001` / `SPEC-001` | PASS |
 | `00-索引` | 章节项数改为十九 / 十八 / 十七 | PASS |
-| `00-索引` 4.7 声明 | 基线、黄金路径两条补 `4.7` 来源 | PASS |
-| `工作台验收:26` | 「（本清单）」→「（附录 C 验收口径）」 | PASS |
+| `阶段0-1:13-14` 与 `00-索引:17` | 基线、黄金路径两条补 `4.7` 来源，`00-索引` 的 4.7 声明随之为真 | PASS |
+| `工作台验收:26` | 「（本清单）」→「（本清单 / 附录 C）」 | PASS |
 | `阶段0-1:34` | 改为「细节见工作台验收清单，本文件只做承接，不重复判定」 | PASS |
 | `接入指南:116` | 首次 `codegraph init`、重建 `codegraph index` | PASS |
 | `tools/vision-image:3-4` | 旧 `.omp/scripts/` 注释改为 `mobile-workbench/tools/`；`vision-image.swift` 无对应旧路径注释 | PASS |
-| 登录证据 `report.md` | 移到 `evidence/2026-11-29-登录集成/report.md`（`git mv`） | PASS |
+| 登录证据 `report.md` | 迁到 `evidence/2026-11-29-登录集成/report.md`（`bcd6bb4` 新增 + `0b4d3b9` 删除旧路径） | PASS |
 | 登录 `design.md:59` | 缩进段落改为列表项，解除误渲染 | PASS |
 | `BE-001` 契约 | 补「与服务端 BE-001 同名不同文」 | PASS |
 | `logout` / `signOut()` | 全仓检索无 `logout`；文档统一使用 `signOut()` | PASS |
-| 登录 plan 纯阅读/记录步骤 | 改为可判定命令 + Expected（生成日志、空输入分支、接口签名、脱敏） | PASS |
+| 登录 plan 纯阅读/记录步骤 | 改为可判定命令 + Expected（生成日志、空输入分支、接口签名、脱敏）；`tee` 管道加 `pipefail`，脱敏 grep 用可失败的密钥/地址正则 | PASS |
+| Parked: `codegraph-code-retrieval.md` 与 `theories/B` 内容重复 | 计划显式要求复制，属有意重复；不阻断交付，终审可改为指针 | 已裁定（不阻断） |
+| Parked: 6.8 执行记录实质内容 | `theories/` 与检查清单已承载；无下游依赖，不阻断交付 | 已裁定（不阻断） |
 
 ## 4. 运行时验收（引用控制会话证据）
 
@@ -70,4 +75,4 @@
 
 ## 6. 结论
 
-模板资产、软链、单一真源、脱敏、示例工程构建运行与无障碍树、冷启动测试均通过；8 组遗留 minor 全部落盘修正。运行时条款按「接入后仓库」口径记录，模板自身不冒充通过。
+模板自身条款 #1/#2/#3/#8/#9 通过；示例工程构建运行与无障碍树、冷启动测试通过；#4–#7 按「接入后仓库」口径记录，模板自身不冒充通过；6 类遗留 minor 全部落盘修正，另记录 2 条 parked 裁定（不阻断）。
