@@ -17,9 +17,11 @@ struct LoginView: View {
                         .textContentType(.username)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .accessibilityIdentifier("login.account")
                     TextField("验证码", text: $code)
                         .textContentType(.oneTimeCode)
                         .keyboardType(.numberPad)
+                        .accessibilityIdentifier("login.code")
                 }
 
                 if let errorMessage {
@@ -44,6 +46,7 @@ struct LoginView: View {
                         }
                     }
                     .disabled(isSubmitting)
+                    .accessibilityIdentifier("login.submit")
                 }
             }
             .navigationTitle("示例登录")

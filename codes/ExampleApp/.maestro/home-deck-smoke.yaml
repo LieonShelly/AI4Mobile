@@ -1,0 +1,30 @@
+appId: com.example.app
+name: 首页三入口冒烟
+tags:
+  - smoke
+env:
+  ACCOUNT: demo
+  CODE: 123456
+  ENTRY_TITLE: 舒缓
+  DESTINATION_TEXT: 这里是「舒缓」目标页，后续接入真实体验。
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: login.account
+- inputText: ${ACCOUNT}
+- tapOn:
+    id: login.code
+- inputText: ${CODE}
+- tapOn:
+    id: login.submit
+- extendedWaitUntil:
+    visible: 首页
+    timeout: 5000
+- assertVisible: 首页
+- assertVisible: 舒缓
+- assertVisible: 聊聊自己
+- assertVisible: 帮我应对
+- tapOn: "${ENTRY_TITLE}"
+- assertVisible: "${DESTINATION_TEXT}"
+- assertVisible: 返回
